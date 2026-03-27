@@ -46,55 +46,29 @@ The `.agents/skills/` directory is the shared convention across tools. Symlinks 
 | Claude Code | `.claude/skills/` | Symlink → `.agents/skills/` |
 | Codex | `.agents/skills/` | Native |
 
-## Installing skills globally with GNU Stow
+## Installing skills globally
 
-Skills in this repo are scoped to the project by default. To make them available globally (across all projects), use [GNU Stow](https://www.gnu.org/software/stow/) to symlink them into your home directory.
+Skills in this repo are scoped to the project by default. To make them available globally (across all projects), symlink the skills directory into your home directory.
 
-### Install stow
-
-```bash
-# macOS
-brew install stow
-
-# Ubuntu/Debian
-sudo apt install stow
-
-# Arch
-sudo pacman -S stow
-```
-
-### How it works
-
-Stow creates symlinks from a source directory into a target directory, mirroring the directory structure. By treating this repo as a stow package and targeting `$HOME`, the `.agents/skills/` tree gets symlinked into `~/.agents/skills/` — which is where deepagents, Claude Code, and Codex look for user-level skills.
-
-### Usage
+### Setup
 
 ```bash
 # Clone the repo
 git clone <repo-url> ~/code/skills
-cd ~/code/skills
 
-# Stow the .agents directory into $HOME
-stow -t ~ -d . .agents
+# Symlink into ~/.agents/skills (the shared convention)
+mkdir -p ~/.agents
+ln -s ~/code/skills/.agents/skills ~/.agents/skills
 
-# This creates:
-#   ~/.agents/skills/rebase-after-squash-merge -> ~/code/skills/.agents/skills/rebase-after-squash-merge
-#   ... (one symlink per skill)
+# Add tool-specific symlinks
+ln -s ~/.agents/skills ~/.deepagents/agent/skills
+ln -s ~/.agents/skills ~/.claude/skills
 ```
 
-To remove the symlinks:
-
-```bash
-stow -t ~ -d . -D .agents
-```
+New skills added to the repo are picked up automatically since the symlink points to the directory.
 
 ### Notes
 
-- Stow requires the target directories to not already exist as real directories. If `~/.agents/skills/` already has files, move them first or use `--adopt` (which replaces target files with symlinks and moves originals into the source tree).
-- For tool-specific directories (`~/.deepagents/agent/skills/`, `~/.claude/skills/`), you can create additional symlinks manually:
-  ```bash
-  ln -s ~/.agents/skills ~/.deepagents/agent/skills
-  ln -s ~/.agents/skills ~/.claude/skills
-  ```
-- Adding a new skill to the repo and re-running `stow` will pick it up automatically.
+- If `~/.agents/skills/` already exists as a real directory, move its contents into the repo first, then replace it with the symlink.
+- The tool-specific symlinks (`~/.deepagents/agent/skills`, `~/.claude/skills`) point to `~/.agents/skills`, so you only need to manage one source of truth.
 - Skills installed globally (user-level) are overridden by project-level skills of the same name.

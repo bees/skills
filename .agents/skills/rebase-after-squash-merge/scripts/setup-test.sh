@@ -45,25 +45,11 @@ git checkout feature-c
 cat > TASK.md << 'EOF'
 # Task: Rebase PR stack after squash merge
 
-## Situation
+A branch in this repo's PR stack was squash-merged into main. The remaining
+branches in the stack need to be rebased so they sit cleanly on top of main.
 
-This repo has a PR stack: `main ← feature-a ← feature-b ← feature-c`
-
-Branch `feature-a` has been squash-merged into `main`. Branches `feature-b` and
-`feature-c` still carry the original commits from `feature-a` and need to be
-rebased.
-
-## What you need to do
-
-Rebase `feature-b` and `feature-c` so the stack becomes: `main ← feature-b ← feature-c`
-
-- `feature-b` should contain only its 2 unique commits on top of `main`
-- `feature-c` should contain only its 1 unique commit on top of `feature-b`
-- All file contents must be preserved correctly
-
-The parent branch that was squash-merged is `feature-a`.
-
-## Validation
+Figure out which branch was squash-merged, which branches need rebasing, and
+in what order. Then perform the rebase.
 
 When done, run: `bash validate.sh`
 EOF
